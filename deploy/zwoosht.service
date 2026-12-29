@@ -1,0 +1,30 @@
+[Unit]
+Description=Zwoosht: Zwift Ride handlebar to MyWhoosh and Bluetooth keyboard
+Wants=bluetooth.service
+After=bluetooth.service network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/zwoosht/zwoosht.pyz
+# With changed profiles: add --profiles /etc/zwoosht/profiles.toml
+User=zwoosht
+SupplementaryGroups=bluetooth
+Restart=always
+RestartSec=5
+MemoryMax=150M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

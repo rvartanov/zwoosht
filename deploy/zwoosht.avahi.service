@@ -1,0 +1,15 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name>BikeControl</name>
+  <service>
+    <type>_openbikecontrol._tcp</type>
+    <port>36867</port>
+    <txt-record>version=1</txt-record>
+    <txt-record>id=1337</txt-record>
+    <txt-record>name=BikeControl</txt-record>
+    <txt-record>service-uuids=d273f680-d548-419d-b9d1-fa0472345229</txt-record>
+    <txt-record>manufacturer=OpenBikeControl</txt-record>
+    <txt-record>model=BikeControl app</txt-record>
+  </service>
+</service-group>
