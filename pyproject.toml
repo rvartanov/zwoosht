@@ -1,0 +1,45 @@
+[project]
+name = "zwoosht"
+version = "0.0.0"
+description = "Turns a Zwift Ride handlebar into a controller for MyWhoosh and a Bluetooth keyboard with media keys."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "bleak>=0.22.3",
+    "dbus-fast>=2.44",
+]
+
+[project.scripts]
+zwoosht = "zwoosht.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.12.16,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "zwoosht"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pytest>=8.3",
+    "ruff>=0.14",
+]
+
+[tool.ruff]
+line-length = 100
+# Copied unchanged from the shared template and the design system.
+extend-exclude = ["tools/check_names.py", "tools/check_brand.py", "tools/app_icons.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
