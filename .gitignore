@@ -1,0 +1,20 @@
+# Secrets and local settings never go into Git
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.claude/settings.local.json
+# Data of a running install
+*.db
+*.sqlite*
+/data/
+# Built or cached
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+dist/
