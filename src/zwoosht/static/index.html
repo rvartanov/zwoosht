@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zwoosht</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/base.css">
+<link rel="stylesheet" href="ds/semantic.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="ds-workspace">
+<a class="ds-skip" href="#main" data-i18n="skip"></a>
+<header class="ds-top">
+  <a class="ds-brand" href="./"><img src="icon.svg" alt="" width="28" height="28">Zwoosht</a>
+  <select class="ds-choice" id="language" data-i18n-aria-label="language">
+    <option value="nl">Nederlands</option>
+    <option value="en">English</option>
+  </select>
+  <button class="ds-theme" type="button" data-i18n-aria-label="theme"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
+</header>
+<main class="ds-main" id="main" tabindex="-1">
+  <h1 class="ds-visually-hidden">Zwoosht</h1>
+  <p id="offline" class="ds-callout ds-callout--warning" role="status" hidden><span class="ds-callout__body" data-i18n="offline"></span></p>
+
+  <section id="status" class="ds-grid" data-i18n-aria-label="status.title"></section>
+
+  <section aria-labelledby="profile-title">
+    <h2 class="ds-section-title" id="profile-title" data-i18n="profile.title"></h2>
+    <p class="ds-hint" id="profile-now"></p>
+    <div class="zw-choices" id="choices" role="radiogroup" aria-labelledby="profile-title"></div>
+  </section>
+
+  <section aria-labelledby="buttons-title">
+    <h2 class="ds-section-title" id="buttons-title" data-i18n="buttons.title"></h2>
+    <p class="ds-hint" data-i18n="buttons.hint"></p>
+    <nav class="ds-tabs" id="tabs" aria-labelledby="buttons-title"></nav>
+    <div class="zw-halves" id="buttons"></div>
+    <p><button class="ds-btn" id="reset" type="button"></button></p>
+  </section>
+
+  <section aria-labelledby="pair-title">
+    <h2 class="ds-section-title" id="pair-title" data-i18n="pair.title"></h2>
+    <p data-i18n="pair.text"></p>
+    <p><button class="ds-btn ds-btn--primary" id="pair" type="button" data-i18n="pair.open"></button></p>
+    <p class="ds-hint" id="pair-left" role="status"></p>
+  </section>
+
+  <section aria-labelledby="link-title">
+    <h2 class="ds-section-title" id="link-title" data-i18n="link.title"></h2>
+    <label class="ds-check"><input type="checkbox" id="link"><span data-i18n="link.label"></span></label>
+    <p class="ds-hint" data-i18n="link.hint"></p>
+  </section>
+</main>
+<div id="toast" class="zw-toast" hidden><span id="toast-text" role="status"></span><button class="ds-btn" id="undo" type="button" data-i18n="undo"></button></div>
+</body>
+</html>

@@ -4,10 +4,11 @@ Wants=bluetooth.service
 After=bluetooth.service network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 -I /usr/local/lib/zwoosht/zwoosht.pyz
-# With changed profiles: add --profiles /etc/zwoosht/profiles.toml
+ExecStart=/usr/bin/python3 -I /usr/local/lib/zwoosht/zwoosht.pyz --settings /var/lib/zwoosht/settings.json
 User=zwoosht
 SupplementaryGroups=bluetooth
+StateDirectory=zwoosht
+StateDirectoryMode=0700
 Restart=always
 RestartSec=5
 MemoryMax=150M

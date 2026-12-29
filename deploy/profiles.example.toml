@@ -1,7 +1,0 @@
-# Only what differs from the built-in profiles. "none" switches a button off.
-[media]
-z = "key f"
-
-[mywhoosh]
-up = "media louder"
-down = "media softer"

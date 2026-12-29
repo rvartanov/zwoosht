@@ -91,3 +91,26 @@ def test_a_release_ends_what_the_press_began() -> None:
     bridge.link.clear()
     bridge.button("y", False)
     assert bridge.down == {}
+
+
+def test_a_button_switches_the_profile_and_back() -> None:
+    bridge = Bridge()
+    bridge.settings.map("media", {"z": "switch"})
+    bridge.settings.map("mywhoosh", {"z": "switch"})
+    assert bridge.profile() == "media"
+    for profile, choice in (("mywhoosh", "mywhoosh"), ("media", "auto")):
+        bridge.button("z", True)
+        bridge.button("z", False)
+        assert (bridge.profile(), bridge.settings.choice) == (profile, choice)
+
+
+def test_link_off_ends_its_connection_and_leaves_the_main_one() -> None:
+    async def check(bridge: Bridge, _main: Pair, link: Pair) -> None:
+        bridge.link_server = await asyncio.start_server(
+            partial(bridge.client, bridge.link, "link"), "127.0.0.1", 0
+        )
+        await bridge.set_link(False)
+        assert await link[0].read() == b""
+        assert bridge.obc and bridge.link_server is None
+
+    with_bridge(check)

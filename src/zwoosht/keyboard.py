@@ -31,7 +31,9 @@ class Keyboard:
         self.reports = {}
         self.guests = set()  # device paths that read the keyboard
         self.on = False
+        self.ready = False
         self.pair_until = 0.0
+        self.on_change = lambda: None
 
     async def start(self) -> None:
         from dbus_fast import BusType, DBusError, PropertyAccess, Variant
@@ -92,11 +94,13 @@ class Keyboard:
             @method()
             def StartNotify(self):
                 self.notifying = True
+                keyboard.on_change()
                 log.info("keyboard in use")
 
             @method()
             def StopNotify(self):
                 self.notifying = False
+                keyboard.on_change()
 
             @dbus_property(PropertyAccess.READ)
             def Value(self) -> "ay":
@@ -210,6 +214,7 @@ class Keyboard:
         await self.adapter.get_interface("org.bluez.GattManager1").call_register_application(
             ROOT, {}
         )
+        self.ready = True
         log.info("keyboard ready")
 
     async def proxy(self, path):
@@ -217,15 +222,26 @@ class Keyboard:
             "org.bluez", path, await self.bus.introspect("org.bluez", path)
         )
 
+    def state(self) -> dict[str, object]:
+        left = 0.0
+        if self.ready:
+            left = max(0.0, self.pair_until - asyncio.get_running_loop().time())
+        return {
+            "ready": self.ready,
+            "in_use": any(report.notifying for report in self.reports.values()),
+            "pairing": round(left),
+        }
+
     async def pair(self) -> None:
         """Let a new tablet pair for a few minutes."""
-        self.pair_until = asyncio.get_running_loop().time() + PAIR_S
         properties = self.adapter.get_interface("org.freedesktop.DBus.Properties")
         await properties.call_set(
             "org.bluez.Adapter1", "PairableTimeout", self.variant("u", PAIR_S)
         )
         await properties.call_set("org.bluez.Adapter1", "Pairable", self.variant("b", True))
+        self.pair_until = asyncio.get_running_loop().time() + PAIR_S
         log.info("pairing open for %d s", PAIR_S)
+        self.on_change()
 
     async def show(self, on: bool) -> None:
         """Be there while the handlebar is on, so the tablet keeps its own keyboard otherwise."""
