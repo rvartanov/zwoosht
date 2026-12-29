@@ -61,7 +61,8 @@ uv run pytest
 ```
 
 ## Where things live
-- `src/zwoosht/`: the app. `tests/`: the tests. `tools/`: checks that CI runs. `docs/`: documentation.
+- `src/zwoosht/`: the app; `static/`: the page,
+  `static/ds/`: the design system, copied, never edited. `tests/`: the tests. `tools/`: checks that CI runs. `docs/`: documentation.
 - [SECURITY.md](SECURITY.md): reporting a security problem privately; names the exposure tier.
 - `docs/standards.md`: which version of the shared standards was last applied and where this
   project differs, with the reason. Update it with the change that follows a new rule (format:

@@ -4,37 +4,39 @@ import argparse
 import asyncio
 import logging
 import signal
-import sys
 from pathlib import Path
 
 from zwoosht.bridge import Bridge
-from zwoosht.profiles import PROFILES, Profiles, load
+from zwoosht.settings import Settings
+from zwoosht.web import start
 
 log = logging.getLogger("zwoosht")
 
 
-async def serve(profiles: Profiles) -> None:
+async def serve(settings: Settings, port: int) -> None:
     task = asyncio.current_task()
     if task:
         asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, task.cancel)
+    bridge = Bridge(settings)
+    page = await start(bridge, port) if port else None
     try:
-        await Bridge(profiles).run()
+        await bridge.run()
     except asyncio.CancelledError:
         # asyncio.run ends the other tasks; the connection to the handlebar closes with them.
         log.info("stopping")
+    finally:
+        if page:
+            await page.cleanup()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="zwoosht", description=__doc__)
-    parser.add_argument("--profiles", type=Path, help="TOML file with changes to the profiles")
-    path = parser.parse_args().profiles
-    logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
+    parser.add_argument("--settings", type=Path, help="JSON file that keeps what the page changes")
+    parser.add_argument("--port", type=int, default=8772, help="port of the page; 0: no page")
+    options = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("bleak").setLevel(logging.WARNING)
-    try:
-        profiles = load(path) if path else PROFILES
-    except (OSError, ValueError) as problem:
-        sys.exit(f"zwoosht: {problem}")
-    asyncio.run(serve(profiles))
+    asyncio.run(serve(Settings(options.settings), options.port))
 
 
 if __name__ == "__main__":

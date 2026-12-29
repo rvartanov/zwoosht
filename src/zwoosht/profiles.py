@@ -1,12 +1,10 @@
 """What each button does, per profile."""
 
-import tomllib
-from pathlib import Path
-
 from zwoosht.handlebar import MASKS, PADDLES
 
 type Profiles = dict[str, dict[str, str]]
 
+SWITCH, NONE = "switch", "none"  # change the profile by hand; do nothing
 BUTTONS = {*MASKS, *PADDLES.values()}
 MYWHOOSH = {
     "harder", "easier", "steer_left", "steer_right", "camera", "uturn", "tuck", "emote",
@@ -45,23 +43,4 @@ def known(action: str) -> bool:
     kind, _, name = action.partition(" ")
     if name:
         return name in {"key": KEYS, "media": MEDIA}.get(kind, {})
-    return action in MYWHOOSH or action == "none"
-
-
-def load(path: Path) -> Profiles:
-    """The built-in profiles with the changes in a TOML file: a table per profile."""
-    changes = tomllib.loads(path.read_text(encoding="utf-8"))
-    profiles = {name: dict(actions) for name, actions in PROFILES.items()}
-    for name, actions in changes.items():
-        if name not in profiles or not isinstance(actions, dict):
-            raise ValueError(f"unknown profile: {name}")
-        for button, action in actions.items():
-            if button not in BUTTONS:
-                raise ValueError(f"unknown button in {name}: {button}")
-            if not isinstance(action, str) or not known(action):
-                raise ValueError(f"unknown action for {name}.{button}: {action}")
-            if action == "none":
-                profiles[name].pop(button, None)
-            else:
-                profiles[name][button] = action
-    return profiles
+    return action in MYWHOOSH or action in (SWITCH, NONE)

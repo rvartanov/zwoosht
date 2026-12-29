@@ -8,7 +8,8 @@ from functools import partial
 
 from zwoosht.handlebar import Handlebar
 from zwoosht.keyboard import Keyboard
-from zwoosht.profiles import PROFILES, Profiles
+from zwoosht.profiles import SWITCH
+from zwoosht.settings import Settings
 
 log = logging.getLogger(__name__)
 
@@ -37,15 +38,58 @@ def app_info(data: bytes) -> tuple[str, str, list[int]] | None:
 
 
 class Bridge:
-    def __init__(self, profiles: Profiles = PROFILES) -> None:
-        self.profiles = profiles
+    def __init__(self, settings: Settings | None = None) -> None:
+        self.settings = settings or Settings()
+        self.watchers: set[asyncio.Event] = set()
+        self.handlebar = False
+        self.pressed: set[str] = set()
+        self.link_server: asyncio.Server | None = None
         self.obc: set[asyncio.StreamWriter] = set()
         self.link: set[asyncio.StreamWriter] = set()
         self.ids: list[int] | None = None
         self.turn = {"camera": 0, "emote": 0}
         self.keyboard = Keyboard()
+        self.keyboard.on_change = self.changed
         # button -> the action it started, so its release fits a changed profile
         self.down: dict[str, str] = {}
+
+    def changed(self) -> None:
+        """Tell every open page."""
+        for watcher in self.watchers:
+            watcher.set()
+
+    def profile(self) -> str:
+        if self.settings.choice != "auto":
+            return self.settings.choice
+        return self.automatic()
+
+    def automatic(self) -> str:
+        return "mywhoosh" if self.obc or self.link else "media"
+
+    def switch(self) -> None:
+        """The other profile; back to automatic when that gives the same one."""
+        other = "media" if self.profile() == "mywhoosh" else "mywhoosh"
+        self.settings.choose("auto" if other == self.automatic() else other)
+        log.info("profile: %s", other)
+        self.changed()
+
+    def state(self) -> dict[str, object]:
+        return {
+            "handlebar": self.handlebar,
+            "mywhoosh": bool(self.obc or self.link),
+            "link_connected": bool(self.link),
+            "keyboard": self.keyboard.state(),
+            "profile": self.profile(),
+            "pressed": sorted(self.pressed),
+            **self.settings.shown(),
+        }
+
+    async def show(self, on: bool) -> None:
+        self.handlebar = on
+        if not on:
+            self.pressed.clear()
+        self.changed()
+        await self.keyboard.show(on)
 
     @staticmethod
     def write(clients: set[asyncio.StreamWriter], data: bytes) -> None:
@@ -54,9 +98,17 @@ class Bridge:
                 writer.write(data)
 
     def button(self, name: str, down: bool) -> None:
-        profile = "mywhoosh" if self.obc or self.link else "media"
-        action = self.profiles[profile].get(name) if down else self.down.pop(name, None)
+        (self.pressed.add if down else self.pressed.discard)(name)
+        self.changed()
+        if down:
+            action = self.settings.profiles[self.profile()].get(name)
+        else:
+            action = self.down.pop(name, None)
         if action is None:
+            return
+        if action == SWITCH:
+            if down:
+                self.switch()
             return
         if down:
             self.down[name] = action
@@ -107,6 +159,7 @@ class Bridge:
         writer: asyncio.StreamWriter,
     ) -> None:
         clients.add(writer)
+        self.changed()
         peer = (writer.get_extra_info("peername") or ("?",))[0]
         log.info("MyWhoosh connected (%s, %s)", name, "IPv4" if "." in peer else "IPv6")
         waiting = b""
@@ -126,17 +179,28 @@ class Bridge:
             log.info("%s: %s", name, problem)
         finally:
             clients.discard(writer)
+            self.changed()
             if not self.obc:
                 self.ids = None
             writer.close()
             log.info("MyWhoosh gone (%s)", name)
 
+    async def set_link(self, on: bool) -> None:
+        """Listen for MyWhoosh Link, or leave it to the Link app on another device."""
+        if on and self.link_server is None:
+            self.link_server = await asyncio.start_server(
+                partial(self.client, self.link, "link"), None, LINK_PORT
+            )
+        elif not on and self.link_server is not None:
+            self.link_server.close()
+            self.link_server = None
+            for writer in list(self.link):
+                writer.close()
+        self.changed()
+
     async def run(self) -> None:
-        for clients, name, port in (
-            (self.obc, "obc", OBC_PORT),
-            (self.link, "link", LINK_PORT),
-        ):
-            await asyncio.start_server(partial(self.client, clients, name), None, port)
+        await asyncio.start_server(partial(self.client, self.obc, "obc"), None, OBC_PORT)
+        await self.set_link(self.settings.link)
         try:
             await self.keyboard.start()
         except Exception as problem:  # noqa: BLE001 - MyWhoosh works without the keyboard
@@ -149,4 +213,4 @@ class Bridge:
             task.add_done_callback(tasks.discard)
 
         asyncio.get_running_loop().add_signal_handler(signal.SIGUSR1, pair)
-        await Handlebar(self.button, self.keyboard.show).run()
+        await Handlebar(self.button, self.show).run()

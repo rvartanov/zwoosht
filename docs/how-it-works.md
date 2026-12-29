@@ -9,7 +9,8 @@ LE while it is on, and sends each button one way:
 | MyWhoosh Link | camera, emotes, U-turn and tuck | MyWhoosh connects to TCP port 21587 |
 | Bluetooth keyboard | keys and media keys, in every app | HID over GATT, paired with the tablet once |
 
-The profile `mywhoosh` is on while MyWhoosh is connected, `media` at any other time.
+The profile `mywhoosh` is on while MyWhoosh is connected, `media` at any other time, unless a person
+chose one on the page or with a button.
 
 ## MyWhoosh
 
@@ -18,13 +19,22 @@ The profile `mywhoosh` is on while MyWhoosh is connected, `media` at any other t
   as those of that app.
 - **Link is optional.** MyWhoosh connects to the address where the MyWhoosh Link app last ran, so the
   server only gets those buttons when it has that address. Opening the Link app on another device
-  moves them back to that device.
+  moves them back to that device. The page has a switch that closes the port.
 - Over Link, MyWhoosh also streams data about the riders nearby. Zwoosht does not read or log it.
 
 ## The keyboard
 
 - It is there only while the handlebar is on; otherwise the tablet keeps its on-screen keyboard.
-- Pairing is refused unless it was opened (`SIGUSR1`, 15 minutes).
+- Pairing is refused unless it was opened: on the page, or with
+  `systemctl kill -s USR1 zwoosht`. It closes after 15 minutes.
+
+## The settings page
+
+- It gets every press and change as server-sent events, so a pressed button lights up at once.
+- A change is saved at once and can be undone. The file holds only what differs from the built-in
+  profiles; a broken file is left alone and the built-in ones are used.
+- It refuses a change that does not come from the page itself, so another site in the same browser
+  cannot change anything.
 
 ## The handlebar
 

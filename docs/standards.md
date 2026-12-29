@@ -18,7 +18,8 @@ Last compared: 29-12-2026.
 | `templates/AGENTS.md` | `25dca8d8c3aa234a1ea049c68a38b9149a14f1fc7d51bdd0cd264622fcfe4447` |
 | `templates/CHANGELOG.md` | `187c936c2659ffaeb975534e256994c80a4605314bc3f72de81f4da9f505f99f` |
 
-The repository has no interface, so it carries no design system.
+The design system is copied into `src/zwoosht/static/ds/`; its version stands in
+`DESIGN-SYSTEM-VERSION` there.
 
 **Keeping up.** A regular check in `one-ops` compares this table with its own files and reports this
 repository when a file has changed. Then: read the change, close the gap here or open an issue for
@@ -28,4 +29,5 @@ it, and update the row (`sha256sum`) and the date in the same pull request.
 
 | Rule | What differs | Why |
 |---|---|---|
-| none yet | | |
+| sign-in for people | the page has no sign-in | it holds no personal data and listens only on the server itself; a private network is in front of it |
+| own artwork (interface rule 46) | the MegaVibe mark | no artwork is approved yet |
